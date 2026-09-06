@@ -228,24 +228,31 @@
 
   .scroll-hint {
     position: relative;
-    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
     color: var(--ink-soft);
     font-family: var(--sans);
-    font-size: 10px;
-    letter-spacing: .4em;
+    font-size: 14px;
+    letter-spacing: .32em;
     text-transform: uppercase;
+    animation: nudge 2.4s ease-in-out infinite;
   }
-  .scroll-hint .pipe {
-    width: 1px;
-    height: 48px;
-    background: currentColor;
-    opacity: .4;
-    animation: drip 2.4s ease-in-out infinite;
-    transform-origin: top;
+  .scroll-hint .chev {
+    width: 16px; height: 16px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    opacity: .55;
   }
-  @keyframes drip {
-    0%, 100% { transform: scaleY(0.4); opacity: .2; }
-    50% { transform: scaleY(1); opacity: .6; }
+  @keyframes nudge {
+    0%, 100% { transform: translateY(0); opacity: .75; }
+    50% { transform: translateY(8px); opacity: 1; }
+  }
+  @media (max-width: 540px) {
+    .scroll-hint { font-size: 15px; letter-spacing: .28em; }
+    .scroll-hint .chev { width: 18px; height: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-hint { animation: none; }
   }
 
   /* ---------- Sections ---------- */
@@ -362,6 +369,7 @@
     color: var(--ink-soft);
     margin: 14px 0 18px;
   }
+  .venue .time .puntual { display:block; margin-top:8px; font-family:var(--serif); font-style:italic; font-size:15px; letter-spacing:.02em; text-transform:none; color:var(--ink); }
   .venue p {
     color: var(--ink-soft);
     font-size: 15px;
@@ -413,8 +421,9 @@
   .rsvp-block .wrap { max-width: 720px; }
   .rsvp-block p {
     color: var(--ink-soft);
-    font-size: 17px;
-    max-width: 520px;
+    font-size: 20px;
+    line-height: 1.6;
+    max-width: 560px;
     margin: 22px auto 0;
     font-family: var(--serif);
     font-style: italic;
@@ -476,7 +485,7 @@
     opacity: 0;
   }
   .gifts-drawer.open {
-    max-height: 600px;
+    max-height: 900px;
     opacity: 1;
   }
 
@@ -534,6 +543,7 @@
     cursor: copy;
   }
   .gifts .row .v:hover { color: var(--accent); }
+  .gifts .row .k .cur { font-size: 9px; opacity: .65; margin-left: .5em; letter-spacing: .25em; }
   .gifts .note {
     color: var(--ink-soft);
     font-family: var(--serif);
@@ -566,13 +576,6 @@
     color: var(--ink-soft);
   }
 
-  /* ---------- Image slot styling ---------- */
-  image-slot {
-    --slot-bg: var(--bg-soft);
-    --slot-border: var(--line);
-    --slot-color: var(--ink-soft);
-  }
-
   /* ---------- Floating monogram (top-left) ---------- */
   .monogram {
     position: fixed;
@@ -594,9 +597,238 @@
     section.block { padding: 100px 20px; }
     .rsvp-block { padding: 100px 20px; }
   }
+
+  /* ---------- Envelope gate ---------- */
+  html.gate-active, html.gate-active body { overflow: hidden; height: 100%; }
+  .gate {
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: clamp(18px, 4vh, 34px);
+    background: var(--bg);
+    padding: 40px 24px;
+    transition: opacity .8s ease;
+  }
+  .gate::before {
+    content: "";
+    position: absolute; inset: 18px;
+    border: 1px solid var(--line);
+  }
+  .gate::after {
+    content: "";
+    position: absolute; inset: 26px;
+    border: 1px solid var(--line);
+    opacity: .6;
+  }
+  .gate.gate-hidden { opacity: 0; pointer-events: none; }
+
+  .gate-top { transition: opacity .5s ease; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
+  .gate-eyebrow {
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: .4em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .gate-subtitle {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(17px, 2.4vw, 21px);
+    color: var(--ink-soft);
+  }
+
+  .envelope-wrap { position: relative; z-index: 1; cursor: pointer; }
+  .envelope {
+    position: relative;
+    width: min(430px, 80vw);
+    aspect-ratio: 736 / 500;
+    perspective: 1600px;
+    transition: transform 1.1s cubic-bezier(.6,0,.3,1);
+  }
+  /* interior back wall — visible behind the card once the flap opens */
+  .env-back {
+    position: absolute; inset: 0;
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    box-shadow: 0 30px 80px -30px rgba(60,50,30,.28), 0 60px 120px -60px rgba(60,50,30,.2);
+    z-index: 0;
+  }
+  .env-back::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(60,50,30,.10), transparent 45%);
+  }
+  /* the mini invitation that rises out */
+  .env-card {
+    position: absolute;
+    left: 6%; width: 88%;
+    bottom: 3%;
+    height: 94%;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    box-shadow: 0 -10px 30px -12px rgba(60,50,30,.22);
+    z-index: 2;
+    overflow: hidden;
+    transition: transform 1.3s cubic-bezier(.25,.9,.25,1);
+  }
+  .env-card::after {
+    content: "";
+    position: absolute; inset: 8px;
+    border: 1px solid var(--line);
+    opacity: .55;
+  }
+  .env-card-inner {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3.4%;
+    padding: 12% 12% 14%;
+    text-align: center;
+  }
+  .env-card .ec-eyebrow {
+    font-family: var(--sans);
+    font-size: clamp(8px, 1.6vw, 10px);
+    letter-spacing: .38em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .env-card .ec-names {
+    font-family: var(--serif);
+    font-size: clamp(26px, 6.4vw, 42px);
+    line-height: 1.02;
+    color: var(--ink);
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .env-card .ec-names .amp { font-style: italic; font-size: .62em; color: var(--accent); }
+  .env-card .ec-quote {
+    font-family: var(--serif); font-style: italic;
+    font-size: clamp(10px, 1.9vw, 13px);
+    color: var(--ink-soft);
+  }
+  .env-card .ec-meta {
+    display: flex; align-items: center; gap: clamp(14px, 4vw, 26px);
+    margin-top: 2%;
+    font-family: var(--sans);
+    font-size: clamp(8px, 1.5vw, 10px);
+    letter-spacing: .24em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .env-card .ec-meta .col { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .env-card .ec-meta strong {
+    font-family: var(--serif); font-style: italic; font-weight: 400;
+    font-size: clamp(12px, 2.2vw, 15px);
+    letter-spacing: .04em; text-transform: none;
+    color: var(--ink);
+  }
+  .env-card .ec-meta .sep { width: 1px; height: 26px; background: var(--line); }
+  .env-card .ec-pampas { position: absolute; width: 46%; pointer-events: none; mix-blend-mode: multiply; opacity: .75; }
+  .env-card .ec-pampas.a { top: -4%; left: -8%; }
+  .env-card .ec-pampas.b { bottom: -4%; right: -8%; transform: rotate(180deg); }
+  /* envelope front pocket: real artwork, V opening cut out */
+  .env-front {
+    position: absolute; inset: 0;
+    z-index: 3;
+    clip-path: polygon(0 0, 50% 70.4%, 100% 0, 100% 100%, 0 100%);
+    filter: drop-shadow(0 -2px 6px rgba(60,50,30,.10));
+  }
+  .env-front img, .env-flap-face img {
+    position: absolute; left: 0; top: 0;
+    width: 100%; display: block;
+  }
+  .env-front img { height: 100%; }
+  /* flap: same artwork, triangle clip, real paper */
+  .env-flap {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 70.4%;
+    transform-origin: top center;
+    transform-style: preserve-3d;
+    transition: transform 1.05s cubic-bezier(.45,.05,.25,1);
+    z-index: 4;
+  }
+  .env-flap-face, .env-flap-lining {
+    position: absolute; inset: 0;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transition: opacity .01s linear .5s;
+    overflow: hidden;
+  }
+  .env-flap-face { filter: drop-shadow(0 5px 8px rgba(60,50,30,.16)); }
+  .env-flap-face img { height: 142.05%; }
+  .env-flap-lining { background: var(--bg-soft); opacity: 0; }
+  .env-flap-lining::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(0deg, rgba(60,50,30,.12), transparent 55%);
+  }
+  .envelope.flap-open .env-flap-face { opacity: 0; }
+  .envelope.flap-open .env-flap-lining { opacity: 1; }
+  .env-seal {
+    position: absolute;
+    top: 62.2%; left: 50%;
+    width: 27.2%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    filter: drop-shadow(0 4px 8px rgba(60,40,20,.28));
+    transition: opacity .55s ease, transform .55s cubic-bezier(.3,-.4,.6,1.5);
+  }
+  .env-seal img { width: 100%; display: block; }
+  /* --- sequence states --- */
+  .envelope.seal-off .env-seal { opacity: 0; transform: translate(-50%, calc(-50% + 18px)) scale(.6) rotate(-14deg); }
+  .envelope.flap-open .env-flap { transform: rotateX(178deg); }
+  /* once the flap is past vertical it must sit BEHIND the rising card */
+  .envelope.flap-back .env-flap { z-index: 1; }
+  .envelope.card-out .env-card { transform: translateY(-62%); }
+  .envelope.lift { transform: translateY(14%) scale(1.04); }
+
+  .gate-bottom { position: relative; z-index: 1; transition: opacity .5s ease; }
+  .gate.opening .gate-top, .gate.opening .gate-bottom { opacity: 0; }
+
+  @media (max-width: 540px) {
+    .envelope { width: min(340px, 82vw); }
+  }
 </style>
+
+<!-- Sin JS el sobre nunca se podría abrir: lo ocultamos para no bloquear la invitación -->
+<noscript><style>.gate { display: none !important; }</style></noscript>
 </head>
 <body>
+
+<!-- ============ Sobre (gate de entrada) ============ -->
+<div class="gate" id="gate">
+  <div class="gate-top">
+    <div class="ornament"><span class="line"></span><span class="diamond"></span><span class="line"></span></div>
+    <div class="gate-eyebrow">Tocá para abrir</div>
+    <div class="gate-subtitle">Tenemos algo muy importante que contarte</div>
+  </div>
+  <div class="envelope-wrap" id="envelopeWrap" role="button" tabindex="0" aria-label="Abrir el sobre">
+    <div class="envelope" id="envelope">
+      <div class="env-back"></div>
+      <div class="env-card">
+        <img class="ec-pampas a" src="pampas-tl.png" alt="" aria-hidden="true" />
+        <img class="ec-pampas b" src="pampas-tl.png" alt="" aria-hidden="true" />
+        <div class="env-card-inner">
+          <div class="ec-eyebrow">Nos casamos</div>
+          <div class="ec-names"><span>Vale</span><span class="amp">&amp;</span><span>Fran</span></div>
+          <div class="ec-quote">— y queremos celebrarlo contigo —</div>
+          <div class="ec-meta">
+            <div class="col">Cuándo<strong>14.11.26</strong></div>
+            <div class="sep"></div>
+            <div class="col">Dónde<strong>Montevideo</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="env-front">
+        <img src="sobre-base.webp" alt="" aria-hidden="true" />
+      </div>
+      <div class="env-flap">
+        <div class="env-flap-face"><img src="sobre-base.webp" alt="" aria-hidden="true" /></div>
+        <div class="env-flap-lining"></div>
+      </div>
+      <div class="env-seal"><img src="sobre-sello.webp" alt="" aria-hidden="true" /></div>
+    </div>
+  </div>
+  <div class="gate-bottom">
+    <div class="ornament"><span class="line"></span><span class="diamond"></span><span class="line"></span></div>
+  </div>
+</div>
 
 <div class="monogram">
   <span>V</span><span class="amp">&amp;</span><span>F</span>
@@ -636,8 +868,8 @@
   </div>
 
   <div class="scroll-hint">
-    <span>Scrolleá</span>
-    <span class="pipe"></span>
+    <span>Deslizá</span>
+    <span class="chev"></span>
   </div>
 </header>
 
@@ -671,7 +903,7 @@
         <img class="slot" src="slot-iglesia.webp" alt="Parroquia Stella Maris" />
         <div class="kicker">Ceremonia</div>
         <h3>Parroquia Stella Maris</h3>
-        <div class="time">17:30 hs · Sábado</div>
+        <div class="time">17:30 hs · Sábado<span class="puntual">Puntual</span></div>
         <p>Dr. Gabriel Otero 6489,<br/>Montevideo</p>
         <a class="map-link" href="https://maps.google.com/?q=-34.8882634,-56.0565356" target="_blank" rel="noopener">
           Cómo llegar
@@ -713,10 +945,10 @@
     <div class="ornament reveal"><span class="line"></span><span class="diamond"></span><span class="line"></span></div>
     <p class="eyebrow reveal d1" style="margin-top:18px;">Confirmá tu asistencia</p>
     <h2 class="title reveal d2">¿Nos acompañás?</h2>
-    <p class="reveal d3">Tu presencia es nuestro mejor regalo. Por favor confirmanos antes del <strong style="font-style:normal; color:var(--ink);">30 de septiembre</strong> para que podamos preparar todo con cariño.</p>
+    <p class="reveal d3">Tu presencia es nuestro mejor regalo. Por favor confirmanos antes del <strong style="font-style:normal; color:var(--ink);">13 de octubre</strong> para que podamos preparar todo con cariño.</p>
     <a class="rsvp-cta reveal d4" href="https://forms.gle/AJuABesnimWXeqdVA" target="_blank" rel="noopener">
       Confirmar asistencia
-      <span class="deadline">— hasta 30/09</span>
+      <span class="deadline">— hasta 13/10</span>
     </a>
   </div>
 </section>
@@ -747,20 +979,20 @@
     <div class="gifts-drawer" id="gifts-drawer">
       <div class="gifts">
         <div class="acct">
-          <h4>Cuenta en dólares</h4>
+          <h4>Valentina Cristaldo</h4>
           <div class="row">
-            <div><div class="k">Titular</div><div class="v">Valentina Cristaldo</div></div>
-            <div><div class="k">CUENTA</div><div class="v">854690</div></div>
+            <div><div class="k">Pesos<span class="cur">UYU</span></div><div class="v">0854709</div></div>
+            <div><div class="k">Dólares<span class="cur">USD</span></div><div class="v">0854690</div></div>
           </div>
-          <p class="note">Banco Itaú · Caja de ahorro USD</p>
+          <p class="note">Banco Itaú · Cajas de ahorro</p>
         </div>
         <div class="acct">
-          <h4>Cuenta en dólares</h4>
+          <h4>Francisco Irigoyen</h4>
           <div class="row">
-            <div><div class="k">Titular</div><div class="v">Francisco Irigoyen</div></div>
-            <div><div class="k">CUENTA</div><div class="v">7020713</div></div>
+            <div><div class="k">Pesos<span class="cur">UYU</span></div><div class="v">6813060</div></div>
+            <div><div class="k">Dólares<span class="cur">USD</span></div><div class="v">7020713</div></div>
           </div>
-          <p class="note">Banco Itaú · Caja de ahorro USD</p>
+          <p class="note">Banco Itaú · Cajas de ahorro</p>
         </div>
       </div>
     </div>
@@ -796,6 +1028,34 @@
   }
   tick();
   setInterval(tick, 1000);
+
+  // ---------- Sobre (gate de entrada) ----------
+  const gate = document.getElementById('gate');
+  const envelope = document.getElementById('envelope');
+  const envelopeWrap = document.getElementById('envelopeWrap');
+  let gateOpening = false;
+  function openGate() {
+    if (gateOpening) return;
+    gateOpening = true;
+    gate.classList.add('opening');
+    const step = (cls, t) => setTimeout(() => envelope.classList.add(cls), t);
+    step('seal-off', 0);      // 1 → 2: se rompe el sello
+    step('flap-open', 320);   // 2: la solapa se abre
+    step('flap-back', 800);   // la solapa pasa detrás de la invitación
+    step('card-out', 1150);   // 3-5: la invitación sale
+    step('lift', 1500);       // 6: se acerca
+    setTimeout(() => {
+      gate.classList.add('gate-hidden');
+      document.documentElement.classList.remove('gate-active');
+    }, 2500);
+    setTimeout(() => { gate.style.display = 'none'; }, 3400);
+  }
+  envelopeWrap.addEventListener('click', openGate);
+  envelopeWrap.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGate(); }
+  });
+  // Recién acá bloqueamos el scroll: si algo falló antes, la página sigue usable
+  document.documentElement.classList.add('gate-active');
 
   // ---------- Reveal on scroll ----------
   const io = new IntersectionObserver((entries) => {
